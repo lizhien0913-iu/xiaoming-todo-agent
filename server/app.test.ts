@@ -51,13 +51,21 @@ test("任务 API 可以创建、列出、修改和删除任务", async (t) => {
   assert.equal(created.status, 201);
   const task = created.body;
   assert.equal(typeof task.id, "string");
-  assert.deepEqual(task, { id: task.id, title: "买牛奶", done: false });
+  assert.equal(task.title, "买牛奶");
+  assert.equal(task.done, false);
+  assert.equal(task.priority, "低");
+  assert.equal(task.effort, "小");
+  assert.match(task.due, /^\d{4}-\d{2}-\d{2}$/);
 
   const item = collection + "/" + task.id;
   const completed = await request("PATCH", item, { done: true });
-  assert.deepEqual(completed, { status: 200, body: { ...task, done: true } });
+  assert.equal(completed.status, 200);
+  assert.equal(completed.body.done, true);
+  assert.match(completed.body.completedDay, /^\d{4}-\d{2}-\d{2}$/);
   const renamed = await request("PATCH", item, { title: "买面包" });
-  assert.deepEqual(renamed, { status: 200, body: { ...task, title: "买面包", done: true } });
+  assert.equal(renamed.status, 200);
+  assert.equal(renamed.body.title, "买面包");
+  assert.equal(renamed.body.done, true);
   assert.deepEqual((await request("GET", collection)).body, [renamed.body]);
 
   assert.deepEqual(await request("DELETE", item), { status: 204, body: null });
@@ -79,7 +87,13 @@ test("更新已有 JSON 清单时保留其他任务和扩展字段", async (t) =
   await writeFile(filename, JSON.stringify([first, second]));
 
   assert.equal((await request("PATCH", "/api/tasks/a", { done: true })).status, 200);
-  assert.deepEqual(createJsonTaskStore(filename).list(), [{ ...first, done: true }, second]);
+  const listed = createJsonTaskStore(filename).list();
+  assert.equal(listed.length, 2);
+  assert.equal(listed[0].id, "a");
+  assert.equal(listed[0].done, true);
+  assert.equal(listed[0].priority, 1);
+  assert.match(listed[0].completedDay as string, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual({ id: listed[1].id, title: listed[1].title, done: listed[1].done }, second);
 });
 
 test("聊天 API 只将有效的完整对话传给智能体，并返回其回复", async (t) => {

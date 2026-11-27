@@ -30,6 +30,10 @@ paths:
               required: [title]
               properties:
                 title: { $ref: "#/components/schemas/Title" }
+                due: { $ref: "#/components/schemas/Due" }
+                priority: { $ref: "#/components/schemas/Priority" }
+                effort: { $ref: "#/components/schemas/Effort" }
+                parentId: { type: string }
       responses:
         "201":
           description: 新建的任务
@@ -57,6 +61,9 @@ paths:
               properties:
                 title: { $ref: "#/components/schemas/Title" }
                 done: { type: boolean }
+                due: { $ref: "#/components/schemas/Due" }
+                priority: { $ref: "#/components/schemas/Priority" }
+                effort: { $ref: "#/components/schemas/Effort" }
       responses:
         "200":
           description: 更新后的任务
@@ -74,6 +81,9 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 components:
   schemas:
+    Due: { type: [string, "null"], format: date }
+    Priority: { enum: [高, 中, 低, null] }
+    Effort: { enum: [小, 中, 大, null] }
     Title:
       type: string
       description: 首尾空白会自动去除，去除后长度应为 1 至 200
@@ -86,6 +96,10 @@ components:
         id: { type: string, format: uuid }
         title: { $ref: "#/components/schemas/Title" }
         done: { type: boolean }
+        due: { $ref: "#/components/schemas/Due" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        effort: { $ref: "#/components/schemas/Effort" }
+        parentId: { type: string }
     Error:
       type: object
       required: [error]
